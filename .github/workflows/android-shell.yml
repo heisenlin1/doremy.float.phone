@@ -46,8 +46,16 @@ jobs:
 
       - name: Decode keystore (optional)
         if: ${{ env.SHELL_KEYSTORE_BASE64 != '' }}
+        shell: bash
         run: |
-          echo "$SHELL_KEYSTORE_BASE64" | base64 -d > /tmp/shell.keystore
+          set -euo pipefail
+          # Secret 里可能混入 CRLF、换行或缩进（从文件/编辑器粘贴时常见），
+          # 这些字符会让 base64 -d 报 "invalid input"，先清洗再解码。
+          if ! printf '%s' "$SHELL_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 -d > /tmp/shell.keystore 2>/tmp/base64.err; then
+            echo "::error::SHELL_KEYSTORE_BASE64 不是合法的 base64（$(cat /tmp/base64.err)）。请用 base64 -w0 重新生成后更新 Secret。"
+            exit 1
+          fi
+          test -s /tmp/shell.keystore
           echo "SHELL_KEYSTORE_FILE=/tmp/shell.keystore" >> "$GITHUB_ENV"
 
       - name: Validate optional release signing secrets
