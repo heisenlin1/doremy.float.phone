@@ -56,8 +56,9 @@ jobs:
             exit 1
           fi
           test -s /tmp/shell.keystore
+          # 解码成功不代表内容正确：校验 JKS(0xfeedfeed) 或 PKCS12(DER 0x3082) 头
           magic=$(head -c 4 /tmp/shell.keystore | od -An -tx1 | tr -d ' \n')
-          echo "keystore: $(wc -c < /tmp/shell.keystore) bytes, magic=${magic}, sha256=$(sha256sum /tmp/shell.keystore | cut -d' ' -f1)"
+          echo "keystore: $(wc -c < /tmp/shell.keystore) bytes, magic=${magic}"
           if [[ "$magic" != "feedfeed" && "$magic" != "3082"* ]]; then
             echo "::error::SHELL_KEYSTORE_BASE64 解码结果不是 JKS/PKCS12（首字节 ${magic}）。请确认 Secret 内容是 keystore 文件的 base64，而不是其它文件。"
             exit 1
