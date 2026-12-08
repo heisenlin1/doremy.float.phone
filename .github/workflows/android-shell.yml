@@ -63,6 +63,11 @@ jobs:
             echo "::error::SHELL_KEYSTORE_BASE64 解码结果不是 JKS/PKCS12（首字节 ${magic}）。请确认 Secret 内容是 keystore 文件的 base64，而不是其它文件。"
             exit 1
           fi
+          # 密码不匹配时提前失败，避免拖到 Gradle 签名阶段才报错
+          if [[ -n "${SHELL_KEYSTORE_PASSWORD:-}" ]] && ! keytool -list -keystore /tmp/shell.keystore -storepass "$SHELL_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "::error::SHELL_KEYSTORE_PASSWORD 与 SHELL_KEYSTORE_BASE64 里的 keystore 不匹配。"
+            exit 1
+          fi
           echo "SHELL_KEYSTORE_FILE=/tmp/shell.keystore" >> "$GITHUB_ENV"
 
       - name: Validate optional release signing secrets
