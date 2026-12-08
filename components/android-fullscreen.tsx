@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { isHandheldViewport } from "@/lib/device-compatibility";
 import { shouldRequestPwaFullscreen } from "@/lib/pwa-display-mode";
 
 /**
@@ -13,10 +14,7 @@ import { shouldRequestPwaFullscreen } from "@/lib/pwa-display-mode";
  */
 export function AndroidFullscreen() {
   useEffect(() => {
-    const isMobile = window.matchMedia(
-      "(max-width: 500px) and (hover: none) and (pointer: coarse)"
-    ).matches;
-    if (!isMobile) return;
+    if (!isHandheldViewport()) return;
 
     function tryFullscreen() {
       if (!shouldRequestPwaFullscreen()) return;

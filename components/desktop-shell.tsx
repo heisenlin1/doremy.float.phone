@@ -3,7 +3,7 @@
 import { Component, memo, useCallback, useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ErrorInfo, type ReactNode } from "react";
 
 import { updateStatusBarTone } from "@/lib/bg-tone";
-import { loadDeviceCompatibilitySettings } from "@/lib/device-compatibility";
+import { isHandheldViewport, loadDeviceCompatibilitySettings } from "@/lib/device-compatibility";
 import { startDiaryEntryTimerService, stopDiaryEntryTimerService } from "@/lib/diary-entry-timer-service";
 import { startFollowUpService, stopFollowUpService } from "@/lib/follow-up-service";
 import { startJointFundScheduler } from "@/lib/economy/joint-fund-scheduler";
@@ -1118,7 +1118,7 @@ function useAndroidCaretKeyboardLift() {
       return;
     }
 
-    const mobileMq = window.matchMedia("(max-width: 500px) and (hover: none) and (pointer: coarse)");
+    // 键盘手动抬升只服务手持触屏；判定逻辑与 CSS 媒体查询统一（见 isHandheldViewport）
     const viewport = window.visualViewport;
     let focusedElement: HTMLElement | null = null;
     let raf = 0;
@@ -1138,7 +1138,7 @@ function useAndroidCaretKeyboardLift() {
     const update = () => {
       raf = 0;
       const element = focusedElement;
-      if (!element || document.activeElement !== element || !mobileMq.matches || !viewport) {
+      if (!element || document.activeElement !== element || !isHandheldViewport() || !viewport) {
         applyLift(0);
         return;
       }
@@ -1230,8 +1230,7 @@ function useAndroidNativeKeyboardViewport() {
     if (!/Android/i.test(navigator.userAgent)) {
       return;
     }
-    const mobileMq = window.matchMedia("(max-width: 500px) and (hover: none) and (pointer: coarse)");
-    if (!mobileMq.matches) {
+    if (!isHandheldViewport()) {
       return;
     }
 
@@ -1241,7 +1240,7 @@ function useAndroidNativeKeyboardViewport() {
 
     const apply = () => {
       raf = 0;
-      if (!mobileMq.matches) {
+      if (!isHandheldViewport()) {
         return;
       }
       // innerHeight 明显小于历史最大值 = 键盘已让浏览器原生压缩布局视口。

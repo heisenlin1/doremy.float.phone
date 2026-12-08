@@ -42,6 +42,21 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * 手持触屏视口判定：窄视口 + 具备触摸能力。
+ * 只依赖 hover:none/pointer:coarse 时，部分国产 ROM 的 WebView 会误报
+ * （例如上报 hover:hover），导致真机套用 390×844 桌面模拟壳、键盘适配也不生效。
+ * 这里用 maxTouchPoints 兜底，并与样式里的媒体查询条件保持一致。
+ */
+export function isHandheldViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  const narrow = window.matchMedia("(max-width: 500px)").matches;
+  const touch = (navigator.maxTouchPoints ?? 0) > 0;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const noHover = window.matchMedia("(hover: none)").matches;
+  return narrow && touch && (coarse || noHover);
+}
+
 export function loadDeviceCompatibilitySettings(): DeviceCompatibilitySettings {
   if (typeof window === "undefined") return { ...DEFAULT_DEVICE_COMPATIBILITY_SETTINGS, disabledFeatures: [] };
   try {

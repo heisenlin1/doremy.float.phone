@@ -1191,6 +1191,12 @@ private fun deleteCachedSharedVideoInternal(cacheId: String): Boolean {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
+            // WebView 默认忽略页面 viewport meta（布局宽度固定 980px），
+            // 结果整站被当成桌面页缩小塞进手机屏，CSS 的 width=device-width /
+            // 媒体查询也全部按 980px 计算，任何机型看起来都"不适配"。
+            // 打开后布局视口跟随设备宽度（如 vivo S60 1260px/DPR≈420 CSS px）。
+            useWideViewPort = true
+            loadWithOverviewMode = true
             mediaPlaybackRequiresUserGesture = false
             // 一起看本地解析服务通常是 http://127.0.0.1:8765；页面是 https，
             // WebView 默认会把这种混合内容拦掉，导致本地解析永远走不到。
